@@ -229,6 +229,11 @@ float64_t
     *------------------------------------------------------------------------*/
  propagateNaN_ABC:
     uiZ = softfloat_propagateNaNF64UI( uiA, uiB );
+#if defined( IBM_IEEE )
+    /* A signaling NaN in the product completes the first stage. */
+    if (softfloat_isSigNaNF64UI(uiA) || softfloat_isSigNaNF64UI(uiB))
+        goto uiZ;
+#endif
     goto propagateNaN_ZC;
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
@@ -483,6 +488,11 @@ float64_t
     *------------------------------------------------------------------------*/
  propagateNaN_ABC:
     uiZ = softfloat_propagateNaNF64UI( uiA, uiB );
+#if defined( IBM_IEEE )
+    /* A signaling NaN in the product completes the first stage. */
+    if (softfloat_isSigNaNF64UI(uiA) || softfloat_isSigNaNF64UI(uiB))
+        goto uiZ;
+#endif
     goto propagateNaN_ZC;
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
