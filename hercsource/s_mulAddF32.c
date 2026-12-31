@@ -210,6 +210,11 @@ float32_t
     *------------------------------------------------------------------------*/
  propagateNaN_ABC:
     uiZ = softfloat_propagateNaNF32UI( uiA, uiB );
+#if defined( IBM_IEEE )
+    /* A signaling NaN in the product completes the first stage. */
+    if (softfloat_isSigNaNF32UI(uiA) || softfloat_isSigNaNF32UI(uiB))
+        goto uiZ;
+#endif
     goto propagateNaN_ZC;
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
