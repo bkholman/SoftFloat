@@ -78,8 +78,16 @@ float32_t f64_to_f32( float64_t a )
     }
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
+#if defined( IBM_IEEE )
+    /* Preserve the normalized source for a scaled underflow result. */
+    if (!exp && frac) {
+        struct exp16_sig64 normal = softfloat_normSubnormalF64Sig(frac);
+        exp = normal.exp;
+        frac = fracF64UI(normal.sig);
+    }
+#endif
     frac32 = softfloat_shortShiftRightJam64( frac, 22 );
-    if ( ! (exp | frac32) ) {
+    if ( ! (uiA << 1) ) {
         uiZ = packToF32UI( sign, 0, 0 );
         goto uiZ;
     }

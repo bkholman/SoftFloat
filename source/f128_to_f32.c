@@ -79,17 +79,28 @@ float32_t f128_to_f32( float128_t a )
     }
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
+#if defined( IBM_IEEE )
+    /* Preserve the normalized source for a scaled underflow result. */
+    if (!exp && frac64) {
+        struct exp32_sig128 normal =
+            softfloat_normSubnormalF128Sig(fracF128UI64(uiA64), uiA0);
+        exp = normal.exp;
+        frac64 = fracF128UI64(normal.sig.v64) | (normal.sig.v0 != 0);
+    }
+#endif
     frac32 = softfloat_shortShiftRightJam64( frac64, 18 );
-    if ( ! (exp | frac32) ) {
+    if ( ! ((uiA64 << 1) | uiA0) ) {
         uiZ = packToF32UI( sign, 0, 0 );
         goto uiZ;
     }
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
     exp -= 0x3F81;
+#if !defined( IBM_IEEE )
     if ( sizeof (int_fast16_t) < sizeof (int_fast32_t) ) {
         if ( exp < -0x1000 ) exp = -0x1000;
     }
+#endif
     return softfloat_roundPackToF32( sign, exp, frac32 | 0x40000000 );
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
