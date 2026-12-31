@@ -70,7 +70,7 @@ int_fast32_t
     int_fast32_t z;
 
 #if defined( IBM_IEEE )
-    uint_fast64_t savesig = sig;                 /* Save original significand for incremented test  */
+    uint_fast64_t originalMagnitude = sig >> 12;
 #endif /* IBM_IEEE  */
 
     /*------------------------------------------------------------------------
@@ -96,10 +96,6 @@ int_fast32_t
     sig += roundIncrement;
     if ( sig & UINT64_C( 0xFFFFF00000000000 ) ) goto invalid;
 
-#if defined( IBM_IEEE )
-    softfloat_exceptionFlags |= (savesig < sig) ? softfloat_flag_incremented : 0;  /* indicate if significand was incremented */
-#endif /*  IBM_IEEE */
-
     sig32 = sig>>12;
 #if defined( IBM_IEEE )
         /* Sticky bit rounding: if pre-rounding result is exact, no rounding.  Leave result unchanged.      */
@@ -115,6 +111,10 @@ int_fast32_t
     uZ.ui = sign ? -sig32 : sig32;
     z = uZ.i;
     if ( z && ((z < 0) ^ sign) ) goto invalid;
+#if defined( IBM_IEEE )
+    if (roundBits && sig32 > originalMagnitude)
+        softfloat_exceptionFlags |= softfloat_flag_incremented;
+#endif
     if ( roundBits ) {
 #ifdef SOFTFLOAT_ROUND_ODD
         if ( roundingMode == softfloat_round_odd ) z |= 1;

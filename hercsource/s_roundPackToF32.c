@@ -134,11 +134,11 @@ float32_t
             softfloat_raiseFlags(
                 softfloat_flag_overflow | softfloat_flag_inexact );
 #if defined( IBM_IEEE )
-            if ((softfloat_roundingMode & softfloat_round_near_even)    /* Force return of infinity if Near Even    */
-                                                                        /* or rounding in direction of result sign  */
-                || sign ? softfloat_roundingMode & softfloat_round_min : softfloat_roundingMode & softfloat_round_max)
-                roundIncrement = 1;                                     /* force return of infinity                 */
-#endif /* IBM_IEEE */
+            /* For a nontrapping overflow, infinity increments the magnitude.
+               A scaled overflow trap restores the saved precision rounding. */
+            if (roundIncrement)
+                softfloat_exceptionFlags |= softfloat_flag_incremented;
+#endif
             uiZ = packToF32UI( sign, 0xFF, 0 ) - ! roundIncrement;
             goto uiZ;
         }

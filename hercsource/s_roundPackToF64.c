@@ -138,6 +138,12 @@ float64_t
             *----------------------------------------------------------------*/
             softfloat_raiseFlags(
                 softfloat_flag_overflow | softfloat_flag_inexact );
+#if defined( IBM_IEEE )
+            /* For a nontrapping overflow, infinity increments the magnitude.
+               A scaled overflow trap restores the saved precision rounding. */
+            if (roundIncrement)
+                softfloat_exceptionFlags |= softfloat_flag_incremented;
+#endif
             uiZ = packToF64UI( sign, 0x7FF, 0 ) - ! roundIncrement;
             goto uiZ;
         }

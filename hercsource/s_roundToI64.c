@@ -71,6 +71,9 @@ int_fast64_t
 {
     union { uint64_t ui; int64_t i; } uZ;
     int_fast64_t z;
+#if defined( IBM_IEEE )
+    uint_fast64_t originalMagnitude = sig;
+#endif
 
     /*------------------------------------------------------------------------
     *------------------------------------------------------------------------*/
@@ -92,9 +95,6 @@ int_fast64_t
  increment:
             ++sig;
             if ( !sig ) goto invalid;
-#ifdef IBM_IEEE
-            softfloat_exceptionFlags |= softfloat_flag_incremented; /* indicate if significand was incremented */
-#endif /*  IBM_IEEE */
             if (
                 (sigExtra == UINT64_C( 0x8000000000000000 ))
                     && (roundingMode == softfloat_round_near_even)
@@ -112,6 +112,10 @@ int_fast64_t
     uZ.ui = sign ? -sig : sig;
     z = uZ.i;
     if ( z && ((z < 0) ^ sign) ) goto invalid;
+#if defined( IBM_IEEE )
+    if (sigExtra && sig > originalMagnitude)
+        softfloat_exceptionFlags |= softfloat_flag_incremented;
+#endif
     if ( sigExtra ) {
 #ifdef SOFTFLOAT_ROUND_ODD
         if ( roundingMode == softfloat_round_odd ) z |= 1;
